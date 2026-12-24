@@ -387,7 +387,18 @@ LLVMPY_GetConstantFPValue(LLVMValueRef Val, bool *losesInfo) {
 }
 
 API_EXPORT(int)
-LLVMPY_GetValueKind(LLVMValueRef Val) { return (int)LLVMGetValueKind(Val); }
+LLVMPY_GetValueKind(LLVMValueRef Val) {
+    int kind = (int)LLVMGetValueKind(Val);
+#if LLVM_VERSION_MAJOR >= 23
+    // LLVM 23 inserted a kind before LLVMConstantFPValueKind. Keep the numbers
+    // of llvmlite.binding.ValueKind, which has the new kind at the end.
+    if (kind == LLVMConstantByteValueKind)
+        return 28;
+    if (kind > LLVMConstantByteValueKind)
+        return kind - 1;
+#endif
+    return kind;
+}
 
 API_EXPORT(void)
 LLVMPY_PrintValueToString(LLVMValueRef Val, const char **outstr) {

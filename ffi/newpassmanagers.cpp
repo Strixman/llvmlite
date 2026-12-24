@@ -21,7 +21,6 @@
 #include "llvm/Analysis/DominanceFrontier.h"
 #include "llvm/Analysis/FunctionPropertiesAnalysis.h"
 #include "llvm/Analysis/GlobalsModRef.h"
-#include "llvm/Analysis/IRSimilarityIdentifier.h"
 #include "llvm/Analysis/IVUsers.h"
 #include "llvm/Analysis/InlineAdvisor.h"
 #include "llvm/Analysis/InstCount.h"
@@ -80,11 +79,12 @@
 #include "llvm/Transforms/IPO/GlobalOpt.h"
 #include "llvm/Transforms/IPO/GlobalSplit.h"
 #include "llvm/Transforms/IPO/HotColdSplitting.h"
-#include "llvm/Transforms/IPO/IROutliner.h"
 #include "llvm/Transforms/IPO/InferFunctionAttrs.h"
 #include "llvm/Transforms/IPO/Inliner.h"
 #include "llvm/Transforms/IPO/Internalize.h"
+#if LLVM_VERSION_MAJOR < 24
 #include "llvm/Transforms/IPO/LoopExtractor.h"
+#endif
 #include "llvm/Transforms/IPO/LowerTypeTests.h"
 #include "llvm/Transforms/IPO/MergeFunctions.h"
 #include "llvm/Transforms/IPO/ModuleInliner.h"
@@ -209,7 +209,9 @@
 #include "llvm/Transforms/Utils/StripGCRelocates.h"
 #include "llvm/Transforms/Utils/StripNonLineTableDebugInfo.h"
 #include "llvm/Transforms/Utils/SymbolRewriter.h"
+#if LLVM_VERSION_MAJOR < 23
 #include "llvm/Transforms/Utils/UnifyFunctionExitNodes.h"
+#endif
 #include "llvm/Transforms/Utils/UnifyLoopExits.h"
 #include "llvm/Transforms/Vectorize/LoadStoreVectorizer.h"
 #include "llvm/Transforms/Vectorize/LoopVectorize.h"
@@ -578,7 +580,13 @@ LLVMPY_CreatePassBuilder(LLVMTargetMachineRef TMRef,
     TargetMachine *TM = llvm::unwrap(TMRef);
     PipelineTuningOptions *PTO = llvm::unwrap(PTORef);
     PassInstrumentationCallbacks *PIC = new PassInstrumentationCallbacks();
+#if LLVM_VERSION_MAJOR < 24
     return llvm::wrap(new PassBuilder(TM, *PTO, std::nullopt, PIC));
+#else
+    // The context only provides the values of LLVM's command line options.
+    LLVMContext &Context = *llvm::unwrap(LLVMPY_GetGlobalContext());
+    return llvm::wrap(new PassBuilder(Context, TM, *PTO, std::nullopt, PIC));
+#endif
 }
 
 API_EXPORT(void)

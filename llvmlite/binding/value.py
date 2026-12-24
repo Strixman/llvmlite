@@ -46,7 +46,8 @@ class StorageClass(enum.IntEnum):
 
 
 class ValueKind(enum.IntEnum):
-    # The LLVMValueKind enum from llvm-c/Core.h
+    # The LLVMValueKind enum from llvm-c/Core.h of LLVM 22, see
+    # LLVMPY_GetValueKind for later versions
 
     argument = 0
     basic_block = 1
@@ -78,6 +79,9 @@ class ValueKind(enum.IntEnum):
 
     instruction = 24
     poison_value = 25
+    constant_target_none = 26
+    constant_ptr_auth = 27
+    constant_byte = 28
 
 
 class ValueRef(ffi.ObjectRef):

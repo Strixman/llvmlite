@@ -82,6 +82,9 @@ Enumerations
    * .. data:: inline_asm
    * .. data:: instruction
    * .. data:: poison_value
+   * .. data:: constant_target_none
+   * .. data:: constant_ptr_auth
+   * .. data:: constant_byte
 
 
 The ValueRef class
