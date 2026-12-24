@@ -206,7 +206,9 @@ LLVMPY_CreateTargetMachine(LLVMTargetRef T, const char *TripleStr,
         rm = Reloc::DynamicNoPIC;
 
     TargetOptions opt;
-    opt.MCOptions.ShowMCInst = PrintMC;
+    // A bool, or since LLVM 24 an enum in which 1 is the full output
+    opt.MCOptions.ShowMCInst =
+        static_cast<decltype(opt.MCOptions.ShowMCInst)>(PrintMC != 0);
     opt.MCOptions.ABIName = ABIName;
 
     bool jit = JIT;

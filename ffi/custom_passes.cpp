@@ -1159,7 +1159,12 @@ struct RefPrune {
 
 } // namespace
 
-class RefPrunePass : public PassInfoMixin<RefPrunePass> {
+#if LLVM_VERSION_MAJOR < 23
+template <typename DerivedT>
+using OptionalPassInfoMixin = PassInfoMixin<DerivedT>;
+#endif
+
+class RefPrunePass : public OptionalPassInfoMixin<RefPrunePass> {
 
   public:
     Subpasses flags;
@@ -1178,7 +1183,7 @@ class RefPrunePass : public PassInfoMixin<RefPrunePass> {
     }
 };
 
-class RefNormalizePass : public PassInfoMixin<RefNormalizePass> {
+class RefNormalizePass : public OptionalPassInfoMixin<RefNormalizePass> {
 
   public:
     RefNormalizePass() = default;

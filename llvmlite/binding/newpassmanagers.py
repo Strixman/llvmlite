@@ -2,6 +2,12 @@ from ctypes import c_bool, c_int, c_size_t, POINTER, Structure, byref, c_char_p
 from collections import namedtuple
 from enum import IntFlag
 from llvmlite.binding import ffi
+from llvmlite.binding.initfini import llvm_version_info
+
+
+def _check_pass_exists(name, removed_in):
+    if llvm_version_info[0] >= removed_in:
+        raise RuntimeError(f"{name} was removed in LLVM {removed_in}")
 
 
 def create_new_module_pass_manager():
@@ -298,6 +304,8 @@ class NewPassManager():
             ffi.lib.LLVMPY_function_AddMemCpyOptPass(self)
 
     def add_unify_function_exit_nodes_pass(self):
+        """Only available with LLVM < 23, which removed the pass."""
+        _check_pass_exists("UnifyFunctionExitNodes", removed_in=23)
         if isinstance(self, ModulePassManager):
             ffi.lib.LLVMPY_module_AddUnifyFunctionExitNodesPass(self)
         else:
@@ -407,6 +415,8 @@ class ModulePassManager(ffi.ObjectRef, NewPassManager):
         ffi.lib.LLVMPY_module_AddInternalizePass(self)
 
     def add_loop_extract_pass(self):
+        """Only available with LLVM < 24, which removed the pass."""
+        _check_pass_exists("LoopExtractor", removed_in=24)
         ffi.lib.LLVMPY_module_AddLoopExtractorPass(self)
 
     def add_merge_functions_pass(self):
@@ -713,8 +723,9 @@ ffi.lib.LLVMPY_module_AddLowerSwitchPass.argtypes = [
 ffi.lib.LLVMPY_module_AddMemCpyOptPass.argtypes = [
     ffi.LLVMModulePassManagerRef,]
 
-ffi.lib.LLVMPY_module_AddUnifyFunctionExitNodesPass.argtypes = [
-    ffi.LLVMModulePassManagerRef,]
+if llvm_version_info[0] < 23:
+    ffi.lib.LLVMPY_module_AddUnifyFunctionExitNodesPass.argtypes = [
+        ffi.LLVMModulePassManagerRef,]
 
 ffi.lib.LLVMPY_module_AddReassociatePass.argtypes = [
     ffi.LLVMModulePassManagerRef,]
@@ -770,8 +781,9 @@ ffi.lib.LLVMPY_module_AddIPSCCPPass.argtypes = [
 ffi.lib.LLVMPY_module_AddInternalizePass.argtypes = [
     ffi.LLVMModulePassManagerRef, ]
 
-ffi.lib.LLVMPY_module_AddLoopExtractorPass.argtypes = [
-    ffi.LLVMModulePassManagerRef, ]
+if llvm_version_info[0] < 24:
+    ffi.lib.LLVMPY_module_AddLoopExtractorPass.argtypes = [
+        ffi.LLVMModulePassManagerRef, ]
 
 ffi.lib.LLVMPY_module_AddMergeFunctionsPass.argtypes = [
     ffi.LLVMModulePassManagerRef, ]
@@ -903,8 +915,9 @@ ffi.lib.LLVMPY_function_AddLowerSwitchPass.argtypes = [
 ffi.lib.LLVMPY_function_AddMemCpyOptPass.argtypes = [
     ffi.LLVMFunctionPassManagerRef, ]
 
-ffi.lib.LLVMPY_function_AddUnifyFunctionExitNodesPass.argtypes = [
-    ffi.LLVMFunctionPassManagerRef, ]
+if llvm_version_info[0] < 23:
+    ffi.lib.LLVMPY_function_AddUnifyFunctionExitNodesPass.argtypes = [
+        ffi.LLVMFunctionPassManagerRef, ]
 
 ffi.lib.LLVMPY_function_AddReassociatePass.argtypes = [
     ffi.LLVMFunctionPassManagerRef, ]

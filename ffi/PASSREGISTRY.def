@@ -13,7 +13,9 @@ MODULE_PASS(GlobalDCEPass)
 MODULE_PASS(GlobalOptPass)
 MODULE_PASS(IPSCCPPass)
 MODULE_PASS(InternalizePass)
+#if LLVM_VERSION_MAJOR < 24
 MODULE_PASS(LoopExtractorPass)    // TODO: This can take a NumLoops parameter
+#endif
 MODULE_PASS(MergeFunctionsPass)
 MODULE_PASS(PartialInlinerPass)
 MODULE_PASS(StripSymbolsPass)
@@ -54,7 +56,9 @@ FUNCTION_PASS(LowerAtomicPass)
 FUNCTION_PASS(LowerInvokePass)
 FUNCTION_PASS(LowerSwitchPass)
 FUNCTION_PASS(MemCpyOptPass)
+#if LLVM_VERSION_MAJOR < 23
 FUNCTION_PASS(UnifyFunctionExitNodesPass)
+#endif
 FUNCTION_PASS(ReassociatePass)
 FUNCTION_PASS(RegToMemPass)
 FUNCTION_PASS(SinkingPass)
