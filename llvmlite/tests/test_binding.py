@@ -2837,6 +2837,8 @@ class TestNewModulePassManager(BaseTest, NewPassManagerMixin):
         self.assertIn("alloca", orig_asm_optnone)
         self.assertIn("alloca", optimized_asm_optnone)
 
+    @unittest.skipIf(platform.machine() == 'riscv64',
+                     "RISC-V vectorizes with V only, but then for size too")
     def test_optsize_minsize(self):
         pb = self.pb(speed_level=3)
 
