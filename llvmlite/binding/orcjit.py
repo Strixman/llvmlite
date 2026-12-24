@@ -280,14 +280,17 @@ class LLJIT(ffi.ObjectRef):
 
 def create_lljit_compiler(target_machine=None, *,
                           use_jit_link=False,
-                          suppress_errors=False):
+                          suppress_errors=False,
+                          enable_debugger=False):
     """
-    Create an LLJIT instance
+    Create an LLJIT instance. With ``enable_debugger=True``, register
+    JIT-linked objects with the debugger. This requires ``use_jit_link=True``.
     """
     with ffi.OutputString() as outerr:
         lljit = ffi.lib.LLVMPY_CreateLLJITCompiler(target_machine,
                                                    suppress_errors,
                                                    use_jit_link,
+                                                   enable_debugger,
                                                    outerr)
         if not lljit:
             raise RuntimeError(str(outerr))
@@ -311,6 +314,7 @@ ffi.lib.LLVMPY_LLJITGetDataLayout.restype = ffi.LLVMTargetDataRef
 
 ffi.lib.LLVMPY_CreateLLJITCompiler.argtypes = [
     ffi.LLVMTargetMachineRef,
+    c_bool,
     c_bool,
     c_bool,
     POINTER(c_char_p),

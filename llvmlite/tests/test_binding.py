@@ -1616,6 +1616,24 @@ class TestOrcLLJIT(BaseTest):
             os.unlink(temp_path)
 
 
+@unittest.skipUnless(sys.platform.startswith('linux'), "Linux-only test")
+class TestOrcDebugger(BaseTest):
+
+    def test_enable_debugger(self):
+        target_machine = self.target_machine(jit=False)
+        lljit = llvm.create_lljit_compiler(target_machine, use_jit_link=True,
+                                           enable_debugger=True)
+        rt = llvm.JITLibraryBuilder()\
+            .add_object_img(target_machine.emit_object(self.module()))\
+            .export_symbol("sum")\
+            .link(lljit, "sum")
+        self.assertEqual(CFUNCTYPE(c_int, c_int, c_int)(rt["sum"])(2, 3), 5)
+
+    def test_requires_jit_link(self):
+        with self.assertRaisesRegex(RuntimeError, "requires JITLink"):
+            llvm.create_lljit_compiler(enable_debugger=True)
+
+
 class TestValueRef(BaseTest):
 
     def test_str(self):

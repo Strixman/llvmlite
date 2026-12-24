@@ -5,7 +5,7 @@
 
 #include "llvm/AsmParser/Parser.h"
 #include "llvm/ExecutionEngine/Orc/Core.h"
-#include "llvm/ExecutionEngine/Orc/Debugging/DebuggerSupportPlugin.h"
+#include "llvm/ExecutionEngine/Orc/Debugging/DebuggerSupport.h"
 #include "llvm/ExecutionEngine/Orc/ExecutionUtils.h"
 #include "llvm/ExecutionEngine/Orc/LLJIT.h"
 #include "llvm/ExecutionEngine/Orc/ObjectLinkingLayer.h"
@@ -56,7 +56,8 @@ extern "C" {
 
 API_EXPORT(std::shared_ptr<LLJIT> *)
 LLVMPY_CreateLLJITCompiler(LLVMTargetMachineRef tm, bool suppressErrors,
-                           bool useJitLink, const char **OutError) {
+                           bool useJitLink, bool enableDebugger,
+                           const char **OutError) {
     LLJITBuilder builder;
 #ifdef _WIN32
     if (useJitLink) {
@@ -101,16 +102,6 @@ LLVMPY_CreateLLJITCompiler(LLVMTargetMachineRef tm, bool suppressErrors,
                         session, memoryManager);
 #endif
 
-                /* FIXME(LLVM16): In newer LLVM versions, there is a simple
-                 * EnableDebugSupport flag on the builder and we don't need to
-                 * do any of this. */
-                //  if (triple.getObjectFormat() == Triple::ELF ||
-                //     triple.getObjectFormat() == Triple::MachO) {
-                //     linkingLayer->addPlugin(
-                //         std::make_unique<orc::GDBJITDebugInfoRegistrationPlugin>(
-                //             ExecutorAddr::fromPtr(
-                //                 &llvm_orc_registerJITLoaderGDBWrapper)));
-                // }
                 if (triple.isOSBinFormatCOFF()) {
                     linkingLayer->setOverrideObjectFlagsWithResponsibilityFlags(
                         true);
@@ -144,6 +135,12 @@ LLVMPY_CreateLLJITCompiler(LLVMTargetMachineRef tm, bool suppressErrors,
         *OutError = LLVMPY_CreateString(message);
         LLVMDisposeErrorMessage(message);
         return nullptr;
+    }
+    if (enableDebugger) {
+        if (auto err = enableDebuggerSupport(**jit)) {
+            *OutError = LLVMPY_CreateString(toString(std::move(err)).c_str());
+            return nullptr;
+        }
     }
     if (suppressErrors) {
         (*jit)->getExecutionSession().setErrorReporter(destroyError);
